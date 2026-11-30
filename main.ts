@@ -22,7 +22,13 @@ const shotsDir = join(repoRoot, 'screenshots');
 if (!existsSync(gameDir)) fail('game/ is missing from the repository');
 if (!existsSync(shotsDir)) fail('screenshots/ is missing from the repository');
 
-rmSync(outDir, { recursive: true, force: true });
+mkdirSync(outDir, { recursive: true });
+// The grader mounts /output as a root-owned directory: it starts empty,
+// so there is nothing to clear, and clearing it means removing only the
+// entries inside it — never the directory itself, which we cannot remove.
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 mkdirSync(join(outDir, 'game'), { recursive: true });
 mkdirSync(join(outDir, 'screenshots'), { recursive: true });
 
